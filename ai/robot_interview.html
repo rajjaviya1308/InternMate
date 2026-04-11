@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InternMate AI Video Interview</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0d0d1a;color:#fff;padding:14px}
+.screen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.video-box{border:1px solid #1a1a3a;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:#080810;position:relative}
+.video-box video{width:100%;height:100%;object-fit:cover}
+.video-label{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;padding:3px 9px;border-radius:99px}
+.cam-toggle{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);color:#fff;border:none;padding:4px 10px;border-radius:99px;font-size:11px;cursor:pointer}
+.robot-box{border:1px solid #1a1a3a;border-radius:12px;background:#080810;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.robot-face{display:flex;flex-direction:column;align-items:center;gap:10px}
+.robot-head{width:96px;height:96px;border-radius:50%;background:#0f0f2a;border:2px solid #378ADD;display:flex;align-items:center;justify-content:center}
+.robot-eyes{display:flex;gap:18px;margin-bottom:5px}
+.robot-eye{width:15px;height:15px;border-radius:50%;background:#378ADD;transition:all 0.15s}
+.robot-eye.blink{height:2px;margin-top:7px}
+.robot-mouth{width:34px;height:7px;border-radius:99px;background:#378ADD;margin-top:4px}
+.robot-mouth.talking{animation:talk 0.15s infinite alternate}
+@keyframes talk{from{height:7px}to{height:18px}}
+.robot-name{color:#85B7EB;font-size:13px;font-weight:500}
+.pulse-ring{position:absolute;width:108px;height:108px;border-radius:50%;border:2px solid #378ADD;opacity:0}
+.pulse-ring.active{animation:pulse 1s infinite}
+@keyframes pulse{0%{transform:scale(0.9);opacity:0.6}100%{transform:scale(1.5);opacity:0}}
+.progress{display:flex;gap:7px;margin-bottom:10px;align-items:center}
+.pd{width:11px;height:11px;border-radius:50%;background:#1a1a3a;transition:background 0.3s}
+.pd.done{background:#1D9E75}.pd.active{background:#378ADD}
+.plabel{font-size:12px;color:#777;margin-left:4px}
+.qbox{background:#111125;border:1px solid #1a1a3a;border-radius:12px;padding:12px 16px;margin-bottom:10px;min-height:56px}
+.qlabel{font-size:11px;color:#555;margin-bottom:4px}
+.qtext{font-size:14px;color:#e0e0ff;line-height:1.5}
+.status{background:#111125;border:1px solid #1a1a3a;border-radius:8px;padding:9px 13px;margin-bottom:9px;font-size:13px;color:#888;min-height:40px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#333;flex-shrink:0}
+.dot.green{background:#1D9E75}.dot.blue{background:#378ADD;animation:bd 1s infinite}.dot.red{background:#E24B4A;animation:bd 0.5s infinite}
+@keyframes bd{0%,100%{opacity:1}50%{opacity:0.2}}
+.ans-tabs{display:flex;gap:6px;margin-bottom:8px}
+.ans-tab{padding:6px 16px;border-radius:99px;border:1px solid #1a1a3a;background:#111125;color:#888;font-size:12px;cursor:pointer;transition:all 0.2s}
+.ans-tab.active{background:#185FA5;border-color:#185FA5;color:#fff}
+.panel{display:none;margin-bottom:10px}.panel.show{display:block}
+.ans-display{border:1px solid #1a1a3a;border-radius:8px;padding:10px 13px;background:#111125;font-size:13px;color:#aaa;min-height:52px;line-height:1.5;margin-bottom:8px}
+.mic-row{display:flex;gap:10px;align-items:center}
+.mic-btn{width:52px;height:52px;border-radius:50%;background:#185FA5;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;position:relative}
+.mic-btn:hover:not(:disabled){background:#0C447C}
+.mic-btn.recording{background:#E24B4A;animation:mp 0.7s infinite alternate}
+.mic-btn:disabled{opacity:0.35;cursor:not-allowed;animation:none}
+@keyframes mp{from{transform:scale(1)}to{transform:scale(1.1)}}
+.mic-btn svg{width:22px;height:22px;fill:#fff}
+.mic-info{font-size:12px;color:#666;line-height:1.5}
+.type-area textarea{width:100%;min-height:80px;background:#111125;border:1px solid #1a1a3a;border-radius:8px;padding:10px 13px;color:#e0e0ff;font-size:13px;font-family:system-ui,sans-serif;resize:vertical;outline:none}
+.type-area textarea:focus{border-color:#378ADD}
+.timer{font-size:22px;font-weight:600;color:#E24B4A;margin-left:8px;min-width:32px}
+.fb-box{border:1px solid #1a1a3a;border-radius:12px;padding:14px;background:#0a0a1a;font-size:13px;color:#ccc;line-height:1.6;display:none;margin-bottom:9px}
+.fb-box.show{display:block}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:11px}
+.sc{background:#111125;border-radius:8px;padding:9px;text-align:center;border:1px solid #1a1a3a}
+.sv{font-size:22px;font-weight:600;color:#e0e0ff}.sl{font-size:11px;color:#666;margin-top:2px}
+.controls{display:flex;gap:8px;margin-bottom:10px}
+.controls button{flex:1;padding:10px;border-radius:8px;border:1px solid #1a1a3a;background:#111125;color:#ccc;font-size:13px;cursor:pointer;transition:all 0.15s}
+.controls button:hover:not(:disabled){background:#1a1a3a}
+.controls button.primary{background:#185FA5;border-color:#185FA5;color:#fff}
+.controls button:disabled{opacity:0.35;cursor:not-allowed}
+.err{color:#F09595;font-size:12px;margin-bottom:8px;padding:7px 11px;background:#1a0808;border-radius:6px;border:1px solid #791F1F;display:none}
+.err.show{display:block}
+.conf-row{display:flex;justify-content:space-between;margin-bottom:3px}
+.conf-bar{height:5px;border-radius:99px;background:#1a1a3a;overflow:hidden;margin-bottom:14px}
+.conf-fill{height:100%;border-radius:99px;background:#1D9E75;transition:width 0.5s}
+.wave{display:flex;gap:3px;align-items:center;height:24px;margin-left:8px}
+.wave span{width:4px;border-radius:2px;background:#E24B4A;animation:wave 0.8s infinite ease-in-out}
+.wave span:nth-child(2){animation-delay:0.1s}.wave span:nth-child(3){animation-delay:0.2s}
+.wave span:nth-child(4){animation-delay:0.3s}.wave span:nth-child(5){animation-delay:0.4s}
+@keyframes wave{0%,100%{height:4px}50%{height:20px}}
+.wave.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="video-box">
+    <video id="userVideo" autoplay muted playsinline></video>
+    <canvas id="confCanvas" style="display:none"></canvas>
+    <div class="video-label" id="userLabel">Camera off</div>
+    <button class="cam-toggle" id="camBtn" onclick="toggleCamera()">Start Camera</button>
+  </div>
+  <div class="robot-box">
+    <div class="pulse-ring" id="pulseRing"></div>
+    <div class="robot-face">
+      <div class="robot-head">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="robot-eyes"><div class="robot-eye" id="eyeL"></div><div class="robot-eye" id="eyeR"></div></div>
+          <div class="robot-mouth" id="mouth"></div>
+        </div>
+      </div>
+      <div class="robot-name">InternMate AI</div>
+    </div>
+  </div>
+</div>
+
+<div class="progress">
+  <div class="pd active" id="pd0"></div><div class="pd" id="pd1"></div>
+  <div class="pd" id="pd2"></div><div class="pd" id="pd3"></div><div class="pd" id="pd4"></div>
+  <span class="plabel" id="plabel">Question 1 of 5</span>
+</div>
+
+<div class="qbox">
+  <div class="qlabel">AI Interviewer is asking:</div>
+  <div class="qtext" id="qtext">Click "Start Interview" to begin</div>
+</div>
+
+<div class="status"><div class="dot" id="statusDot"></div><span id="statusMsg">Ready — click Start Interview</span></div>
+<div class="err" id="errBox"></div>
+
+<div id="ansSection" style="display:none">
+  <div class="ans-tabs">
+    <button class="ans-tab active" id="tabSpeak" onclick="switchTab('speak')">🎤 Speak Answer</button>
+    <button class="ans-tab" id="tabType" onclick="switchTab('type')">✍️ Type Answer</button>
+  </div>
+
+  <!-- SPEAK PANEL - uses MediaRecorder + Groq Whisper (no Google needed) -->
+  <div class="panel show" id="panelSpeak">
+    <div class="ans-display" id="spokenDisplay">Click the mic button and speak your answer...</div>
+    <div class="mic-row">
+      <button class="mic-btn" id="micBtn" disabled onclick="toggleMic()">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3zm-1 18.93V22h2v-2.07A7 7 0 0 0 19 13h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93z"/></svg>
+      </button>
+      <div class="wave hidden" id="waveAnim">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <span class="timer" id="recTimer" style="display:none">0s</span>
+      <div class="mic-info" id="micInfo">Click mic → speak → click again to stop & transcribe</div>
+    </div>
+  </div>
+
+  <!-- TYPE PANEL -->
+  <div class="panel" id="panelType">
+    <div class="type-area">
+      <textarea id="typeAnswer" placeholder="Type your full answer here..."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="fb-box" id="fbBox">
+  <div class="scores" id="scoresRow"></div>
+  <div id="fbText"></div>
+</div>
+
+<div class="controls">
+  <button id="backBtn" onclick="goBack()" style="background:#555;border-color:#555">← Back</button>
+  <button id="startBtn" class="primary" onclick="startInterview()">Start Interview</button>
+  <button id="submitBtn" onclick="submitAnswer()" disabled>Submit Answer</button>
+  <button id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+</div>
+
+<div class="conf-row">
+  <span style="font-size:11px;color:#555">Camera confidence</span>
+  <span style="font-size:11px;color:#555" id="confPct">0%</span>
+</div>
+<div class="conf-bar"><div class="conf-fill" id="confFill" style="width:0%"></div></div>
+
+<script>
+const GROQ_KEY = "__GROQ_API_KEY__";
+const MODEL = "llama-3.3-70b-versatile";
+
+const QUESTIONS = [
+  "Tell me about yourself and your technical background.",
+  "Describe a project you built. What was the most challenging part?",
+  "What is object-oriented programming? Give a real-world example.",
+  "Where do you see yourself in 5 years?",
+  "Why should we hire you for this internship?"
+];
+
+let currentQ=0, answers=[], interviewStarted=false;
+let cameraOn=false, camStream=null, micStream=null;
+let mediaRecorder=null, audioChunks=[], isRecording=false;
+let faceInterval=null, faceScore=50, timerInterval=null, recSecs=0;
+let activeTab="speak";
+
+const G = id => document.getElementById(id);
+
+function setStatus(msg,type){G("statusDot").className="dot "+(type||"");G("statusMsg").textContent=msg;}
+function showErr(msg){const e=G("errBox");e.textContent="⚠️ "+msg;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),8000);}
+function robotTalk(on){G("mouth").classList.toggle("talking",on);G("pulseRing").classList.toggle("active",on);}
+function blink(){["eyeL","eyeR"].forEach(id=>{const e=G(id);e.classList.add("blink");setTimeout(()=>e.classList.remove("blink"),160);});}
+function updateProgress(){for(let i=0;i<5;i++)G("pd"+i).className="pd"+(i<currentQ?" done":i===currentQ?" active":"");G("plabel").textContent=currentQ<5?"Question "+(currentQ+1)+" of 5":"Complete!";}
+function switchTab(t){activeTab=t;G("tabSpeak").classList.toggle("active",t==="speak");G("tabType").classList.toggle("active",t==="type");G("panelSpeak").classList.toggle("show",t==="speak");G("panelType").classList.toggle("show",t==="type");}
+function getAnswer(){if(activeTab==="type")return G("typeAnswer").value.trim();const t=G("spokenDisplay").textContent;return["Click the mic button and speak your answer...","Listening... (will transcribe when you stop)"].includes(t)?"":t;}
+
+function speakText(text){return new Promise(r=>{if(!window.speechSynthesis){r();return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=0.9;u.pitch=0.8;robotTalk(true);u.onend=u.onerror=()=>{robotTalk(false);r();};window.speechSynthesis.speak(u);});}
+
+/* ── Camera ── */
+async function startCamera(){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+    G("userVideo").srcObject=camStream;
+    G("userLabel").textContent="You";
+    G("camBtn").textContent="Stop Camera";
+    cameraOn=true;
+    faceInterval=setInterval(measureFace,1000);
+  }catch(e){showErr("Camera blocked. Allow camera in browser settings.");}
+}
+function stopCamera(){
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());
+  G("userVideo").srcObject=null;
+  G("userLabel").textContent="Camera off";
+  G("camBtn").textContent="Start Camera";
+  cameraOn=false;
+  clearInterval(faceInterval);
+}
+function toggleCamera(){cameraOn?stopCamera():startCamera();}
+
+function measureFace(){
+  const v=G("userVideo"),c=G("confCanvas");
+  if(!v.videoWidth)return;
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  const ctx=c.getContext("2d");ctx.drawImage(v,0,0);
+  const d=ctx.getImageData(c.width/2-60,c.height/4,120,c.height/2).data;
+  let skin=0;
+  for(let i=0;i<d.length;i+=4)if(d[i]>60&&d[i+1]>40&&d[i+2]>20&&d[i]>d[i+1]&&d[i]>d[i+2]&&(d[i]-d[i+1])>10)skin++;
+  faceScore=Math.max(10,Math.min(100,Math.round(skin/(d.length/4)*400)));
+  G("confFill").style.width=faceScore+"%";
+  G("confPct").textContent=faceScore+"%";
+  G("confFill").style.background=faceScore>65?"#1D9E75":faceScore>35?"#EF9F27":"#E24B4A";
+}
+
+/* ── MediaRecorder mic (no Google SpeechRecognition) ── */
+async function toggleMic(){
+  if(!interviewStarted)return;
+  isRecording?stopMic():startMic();
+}
+
+async function startMic(){
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    showErr("Microphone blocked! Please allow microphone access in browser, or use Type Answer tab.");
+    switchTab("type");return;
+  }
+
+  audioChunks=[];
+  const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+    ?"audio/webm;codecs=opus"
+    :MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"audio/ogg";
+
+  mediaRecorder=new MediaRecorder(micStream,{mimeType});
+  mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data);};
+  mediaRecorder.start(100);
+
+  isRecording=true;
+  G("micBtn").classList.add("recording");
+  G("waveAnim").classList.remove("hidden");
+  G("recTimer").style.display="inline";
+  G("spokenDisplay").textContent="Listening... (will transcribe when you stop)";
+  setStatus("Recording your answer — click mic again to stop","red");
+  G("micInfo").textContent="Recording... click mic again to stop";
+
+  recSecs=0;
+  timerInterval=setInterval(()=>{recSecs++;G("recTimer").textContent=recSecs+"s";},1000);
+}
+
+async function stopMic(){
+  if(!isRecording)return;
+  isRecording=false;
+  clearInterval(timerInterval);
+  G("micBtn").classList.remove("recording");
+  G("waveAnim").classList.add("hidden");
+  G("recTimer").style.display="none";
+  G("micBtn").disabled=true;
+  G("micInfo").textContent="Transcribing with Groq Whisper...";
+  setStatus("Transcribing your speech — please wait...","blue");
+
+  mediaRecorder.stop();
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());
+
+  await new Promise(r=>setTimeout(r,400));
+
+  try{
+    const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType});
+    const text=await transcribeWithGroq(blob);
+    G("spokenDisplay").textContent=text||"Could not transcribe. Try speaking louder or use Type Answer.";
+    setStatus("Transcribed! Click Submit Answer to get feedback","green");
+    G("micInfo").textContent="Click mic to record again, or submit your answer";
+  }catch(e){
+    G("spokenDisplay").textContent="Transcription failed. Please type your answer instead.";
+    showErr("Transcription error: "+e.message);
+    switchTab("type");
+  }finally{
+    G("micBtn").disabled=false;
+  }
+}
+
+async function transcribeWithGroq(blob){
+  const form=new FormData();
+  form.append("file", blob, "answer.webm");
+  form.append("model","whisper-large-v3");
+  form.append("language","en");
+  form.append("response_format","json");
+
+  const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",{
+    method:"POST",
+    headers:{"Authorization":"Bearer "+GROQ_KEY},
+    body:form
+  });
+  if(!res.ok){
+    const err=await res.text();
+    throw new Error(res.status+": "+err.slice(0,120));
+  }
+  const data=await res.json();
+  return data.text?.trim()||"";
+}
+
+/* ── Interview ── */
+async function startInterview(){
+  G("startBtn").disabled=true;
+  setInterval(blink,3500);
+  G("qtext").textContent=QUESTIONS[0];
+  updateProgress();
+  G("ansSection").style.display="block";
+  setStatus("AI is asking question 1...","blue");
+  await speakText("Welcome! I am your InternMate AI interviewer. Let us begin. "+QUESTIONS[0]);
+  G("micBtn").disabled=false;
+  G("submitBtn").disabled=false;
+  setStatus("Speak or type your answer, then click Submit Answer","green");
+  interviewStarted=true;
+}
+
+/* ── Groq feedback ── */
+async function callGroq(q,a){
+  const prompt=`You are a friendly interview coach for a fresher candidate.
+
+Question: ${q}
+Candidate Answer: ${a}
+
+Reply in EXACTLY this format:
+Content Score: X/10
+English Score: X/10
+Strengths: one line
+English Issues: specific mistakes or None
+Better Answer: 2-3 improved lines
+Confidence Tip: one body language tip`;
+
+  const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+GROQ_KEY},
+    body:JSON.stringify({model:MODEL,messages:[{role:"user",content:prompt}],temperature:0.5,max_tokens:400})
+  });
+  if(!r.ok)throw new Error("Groq API "+r.status);
+  const d=await r.json();
+  return d.choices[0].message.content;
+}
+
+function parseFb(t){
+  const get=p=>{const l=t.split("\n").find(x=>x.trim().startsWith(p));return l?l.replace(p,"").trim():"";};
+  return{
+    content:parseInt(get("Content Score:").match(/\d+/)?.[0])||7,
+    english:parseInt(get("English Score:").match(/\d+/)?.[0])||7,
+    strengths:get("Strengths:")||"Good attempt!",
+    issues:get("English Issues:")||"None",
+    better:get("Better Answer:")||"Keep practising!",
+    tip:get("Confidence Tip:")||"Stay calm and speak clearly."
+  };
+}
+
+async function submitAnswer(){
+  const ans=getAnswer();
+  if(!ans||ans.length<3){showErr("Please record or type your answer first!");return;}
+  if(isRecording)await stopMic();
+  answers.push(ans);
+  G("submitBtn").disabled=true;
+  G("micBtn").disabled=true;
+  G("nextBtn").disabled=true;
+  G("fbBox").classList.remove("show");
+  setStatus("AI is analyzing your answer...","blue");
+  robotTalk(true);
+  let fb;
+  try{const raw=await callGroq(QUESTIONS[currentQ],ans);fb=parseFb(raw);}
+  catch(e){robotTalk(false);showErr("Feedback failed: "+e.message);fb={content:"?",english:"?",strengths:"Could not reach AI.",issues:"N/A",better:"N/A",tip:"Keep practising!"};} 
+  robotTalk(false);
+  G("scoresRow").innerHTML=`<div class="sc"><div class="sv">${fb.content}/10</div><div class="sl">Content</div></div><div class="sc"><div class="sv">${fb.english}/10</div><div class="sl">English</div></div><div class="sc"><div class="sv">${faceScore}%</div><div class="sl">Confidence</div></div>`;
+  G("fbText").innerHTML=`<div style="margin-bottom:8px"><strong style="color:#1D9E75">Strength:</strong> ${fb.strengths}</div><div style="margin-bottom:8px"><strong style="color:#EF9F27">English:</strong> ${fb.issues}</div><div style="margin-bottom:8px"><strong>Better Answer:</strong> ${fb.better}</div><div><strong style="color:#85B7EB">Confidence Tip:</strong> ${fb.tip}</div>`;
+  G("fbBox").classList.add("show");
+  G("nextBtn").disabled=false;
+  setStatus("Feedback ready — click Next Question to continue","green");
+  speakText(fb.strengths+". "+fb.tip);
+}
+
+function goBack(){
+  // Always try to close this tab first
+  window.close();
+  // If close() is blocked (tab wasn't opened by script), show a message
+  // instead of navigating away to an unwanted page
+  setTimeout(()=>{
+    setStatus("You can close this tab manually.", "");
+  }, 300);
+}
+
+async function nextQuestion(){
+  G("fbBox").classList.remove("show");
+  G("nextBtn").disabled=true;
+  currentQ++;
+  if(currentQ>=QUESTIONS.length){endInterview();return;}
+  updateProgress();
+  G("qtext").textContent=QUESTIONS[currentQ];
+  G("spokenDisplay").textContent="Click the mic button and speak your answer...";
+  G("typeAnswer").value="";
+  G("micInfo").textContent="Click mic to start recording. Click again to stop.";
+  switchTab("speak");
+  setStatus("AI is asking question "+(currentQ+1)+"...","blue");
+  await speakText("Question "+(currentQ+1)+". "+QUESTIONS[currentQ]);
+  G("micBtn").disabled=false;
+  G("submitBtn").disabled=false;
+  G("nextBtn").disabled=false;
+  setStatus("Speak or type your answer, then click Submit Answer","green");
+}
+
+function endInterview(){
+  robotTalk(false);clearInterval(faceInterval);
+  G("qtext").textContent="Interview complete! Great job!";
+  setStatus("Interview finished — excellent work!","green");
+  ["micBtn","submitBtn","nextBtn"].forEach(id=>G(id).disabled=true);
+  updateProgress();
+  G("scoresRow").innerHTML=`<div class="sc"><div class="sv">${answers.length}/5</div><div class="sl">Done</div></div><div class="sc"><div class="sv">${faceScore}%</div><div class="sl">Confidence</div></div><div class="sc"><div class="sv">AI</div><div class="sl">Powered</div></div>`;
+  G("fbText").innerHTML=`<p style="color:#aaa;margin-bottom:10px">Well done! Practice every day for 10 minutes to improve your confidence and English.</p><button onclick="location.reload()" style="padding:9px 20px;border-radius:8px;border:1px solid #1a1a3a;background:#111125;color:#ccc;cursor:pointer;font-size:13px">Practice Again</button>`;
+  G("fbBox").classList.add("show");
+  speakText("Congratulations! You completed your mock interview. Keep practising every day!");
+}
+</script>
+</body>
+</html>
