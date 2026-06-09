@@ -168,6 +168,4 @@ streamlit run main.py
 Raj Javiya
 GitHub: https://github.com/rajjaviya1308
 
----
 
-**Built with ❤️ using Streamlit + Groq AI**
